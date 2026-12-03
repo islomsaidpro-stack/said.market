@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Said Market</title>
+<style>
+:root { --acc:#3DDC97; --acc2:#145A43; --accText:#06281d; }
+[data-theme="dark"] { --bg:#0e1512; --card:#18221d; --card2:#223029; --text:#eef6f2; --sub:#93a89d; --line:#2a3a32; }
+[data-theme="light"] { --bg:#f1f6f3; --card:#ffffff; --card2:#e4eee9; --text:#12231b; --sub:#5c7266; --line:#d3e2da; }
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+body { font-family:'Segoe UI',Arial,sans-serif; background:var(--bg); color:var(--text); padding-bottom:84px; transition:background .4s,color .4s; }
+button { font-family:inherit; cursor:pointer; }
+input, textarea, select { font-family:inherit; font-size:16px; padding:13px 14px; border-radius:12px; border:2px solid var(--line); background:var(--card2); color:var(--text); width:100%; transition:border-color .3s; }
+input:focus, textarea:focus, select:focus { outline:none; border-color:var(--acc); }
+.wrap { max-width:760px; margin:0 auto; padding:0 14px; }
+
+/* шапка */
+.top { position:sticky; top:0; z-index:40; background:var(--bg); border-bottom:1px solid var(--line); }
+.top .wrap { display:flex; align-items:center; justify-content:space-between; padding-top:12px; padding-bottom:12px; }
+.logo { font-size:22px; font-weight:800; }
+.logo span { color:var(--acc); }
+.iconbtn { background:var(--card); border:1px solid var(--line); color:var(--text); width:42px; height:42px; border-radius:12px; font-size:20px; transition:transform .2s; }
+.iconbtn:hover { transform:rotate(25deg) scale(1.08); }
+.langbtn { background:var(--card); border:1px solid var(--line); color:var(--text); height:42px; padding:0 14px; border-radius:12px; font-weight:700; margin-right:8px; }
+
+/* баннеры */
+.banners { display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; padding:16px 0 6px; scrollbar-width:none; }
+.banners::-webkit-scrollbar { display:none; }
+.banner { flex:0 0 88%; scroll-snap-align:center; border-radius:20px; padding:22px; min-height:140px; color:#fff; position:relative; overflow:hidden; animation:fadeUp .7s both; }
+.banner h3 { font-size:22px; margin-bottom:6px; }
+.banner p { opacity:.92; font-size:14px; }
+.banner .tag { display:inline-block; background:rgba(255,255,255,.22); padding:3px 10px; border-radius:20px; font-size:12px; font-weight:700; margin-bottom:10px; }
+.banner .emoji { position:absolute; right:14px; bottom:4px; font-size:70px; opacity:.85; animation:float 3s ease-in-out infinite; }
+.b1 { background:linear-gradient(135deg,#7b2ff7,#f107a3); }
+.b2 { background:linear-gradient(135deg,#1c92d2,#2a5bd7); }
+.b3 { background:linear-gradient(135deg,#0f9b6e,#0b3d2e); }
+.b4 { background:linear-gradient(135deg,#f7971e,#e0501b); }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:none} }
+@keyframes pop { from{transform:scale(.85);opacity:0} to{transform:scale(1);opacity:1} }
+
+/* значки игр */
+.games { display:flex; gap:14px; overflow-x:auto; padding:14px 0; scrollbar-width:none; }
+.games::-webkit-scrollbar { display:none; }
+.game { flex:0 0 74px; text-align:center; background:none; border:none; color:var(--text); }
+.game .ic { width:74px; height:74px; border-radius:20px; display:flex; align-items:center; justify-content:center; font-size:34px; margin-bottom:6px; border:3px solid transparent; transition:transform .25s, border-color .25s; }
+.game:hover .ic { transform:translateY(-4px) scale(1.06); }
+.game.active .ic { border-color:var(--acc); }
+.game span { font-size:12px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* форма пополнения */
+.topup { background:var(--card); border-radius:20px; padding:18px; margin:6px 0 18px; border:1px solid var(--line); animation:fadeUp .6s both; }
+.topup h2 { font-size:22px; margin-bottom:10px; }
+.chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+.chip { font-size:12px; font-weight:700; padding:5px 11px; border-radius:20px; background:var(--card2); color:var(--acc); }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+.fee { display:flex; justify-content:space-between; color:var(--sub); font-size:14px; margin-bottom:12px; }
+.btn { background:var(--acc); color:var(--accText); border:none; padding:14px 22px; border-radius:14px; font-weight:800; font-size:16px; width:100%; transition:transform .2s, box-shadow .3s; }
+.btn:hover { transform:translateY(-2px); box-shadow:0 8px 22px rgba(61,220,151,.45); }
+.btn.small { width:auto; padding:10px 18px; font-size:14px; }
+.btn.ghost { background:var(--card2); color:var(--text); }
+
+/* каталог */
+.cats { display:flex; gap:8px; overflow-x:auto; padding:4px 0 12px; scrollbar-width:none; }
+.cats::-webkit-scrollbar { display:none; }
+.cat { background:var(--card); border:1px solid var(--line); color:var(--text); padding:9px 16px; border-radius:20px; white-space:nowrap; font-weight:600; transition:background .3s; }
+.cat.active { background:var(--acc); color:var(--accText); border-color:var(--acc); }
+.search { margin-bottom:12px; }
+.products { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
+.prod { background:var(--card); border-radius:18px; overflow:hidden; border:1px solid var(--line); display:flex; flex-direction:column; animation:fadeUp .5s both; transition:transform .3s, box-shadow .3s; }
+.prod:hover { transform:translateY(-5px); box-shadow:0 12px 28px rgba(0,0,0,.28); }
+.prod .img { height:120px; display:flex; align-items:center; justify-content:center; font-size:46px; background-size:cover; background-position:center; }
+.prod .body { padding:12px; display:flex; flex-direction:column; gap:6px; flex:1; }
+.prod h4 { font-size:15px; }
+.prod .seller { font-size:12px; color:var(--sub); }
+.prod .price { font-weight:800; color:var(--acc); font-size:17px; margin-top:auto; }
+.empty { text-align:center; color:var(--sub); padding:40px 10px; }
+
+/* нижняя панель */
+.tabbar { position:fixed; left:50%; bottom:10px; transform:translateX(-50%); width:calc(100% - 20px); max-width:560px; background:var(--card); border:1px solid var(--line); border-radius:24px; display:flex; justify-content:space-around; padding:8px 4px; z-index:60; box-shadow:0 8px 30px rgba(0,0,0,.35); }
+.tabbar button { background:none; border:none; color:var(--sub); display:flex; flex-direction:column; align-items:center; gap:2px; font-size:11px; padding:6px 8px; border-radius:14px; flex:1; transition:color .3s, background .3s; }
+.tabbar button .i { font-size:22px; }
+.tabbar button.active { color:var(--acc); background:var(--card2); }
+
+/* страницы */
+.page { display:none; }
+.page.active { display:block; animation:fadeUp .4s both; }
+.page h1 { font-size:26px; margin:18px 0 12px; }
+.box { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:14px; }
+.form { display:flex; flex-direction:column; gap:10px; }
+.label { font-size:13px; color:var(--sub); margin-bottom:-4px; }
+.photo-prev { width:100%; height:170px; border-radius:14px; background:var(--card2); display:flex; align-items:center; justify-content:center; color:var(--sub); background-size:cover; background-position:center; }
+
+/* окна */
+.modal { position:fixed; inset:0; background:rgba(0,0,0,.65); display:none; align-items:flex-end; justify-content:center; z-index:100; }
+.modal.open { display:flex; }
+.sheet { background:var(--card); width:100%; max-width:560px; border-radius:24px 24px 0 0; padding:22px 18px 28px; max-height:90vh; overflow-y:auto; animation:slideUp .35s both; position:relative; }
+@keyframes slideUp { from{transform:translateY(60px);opacity:0} to{transform:none;opacity:1} }
+.sheet h3 { font-size:20px; margin-bottom:12px; padding-right:30px; }
+.xbtn { position:absolute; top:12px; right:16px; background:none; border:none; font-size:30px; color:var(--sub); }
+.bigphoto { width:100%; height:200px; border-radius:16px; margin-bottom:12px; display:flex; align-items:center; justify-content:center; font-size:80px; background-color:var(--card2); background-size:cover; background-position:center; }
+.pays { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0; }
+.pay { background:var(--card2); border:2px solid var(--line); color:var(--text); padding:14px 8px; border-radius:14px; font-weight:700; transition:border-color .25s, transform .2s; }
+.pay.sel { border-color:var(--acc); transform:scale(1.03); }
+
+/* чаты и поддержка */
+.chatlist .item { display:flex; gap:12px; align-items:center; background:var(--card); border:1px solid var(--line); padding:12px; border-radius:16px; margin-bottom:10px; cursor:pointer; }
+.ava { width:46px; height:46px; border-radius:50%; background:var(--acc2); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; flex-shrink:0; }
+.msgs { display:flex; flex-direction:column; gap:8px; max-height:44vh; overflow-y:auto; margin-bottom:10px; }
+.msg { max-width:80%; padding:10px 14px; border-radius:16px; font-size:15px; }
+.msg.me { align-self:flex-end; background:var(--acc); color:var(--accText); }
+.msg.he { align-self:flex-start; background:var(--card2); }
+.sendrow { display:flex; gap:8px; }
+.sendrow .btn { width:auto; }
+
+/* настройки */
+.swatches { display:flex; gap:12px; flex-wrap:wrap; margin:8px 0 14px; }
+.sw { width:44px; height:44px; border-radius:50%; border:3px solid transparent; }
+.sw.sel { border-color:var(--text); }
+.seg { display:flex; gap:8px; margin:8px 0 14px; }
+.seg button { flex:1; padding:12px; border-radius:12px; border:2px solid var(--line); background:var(--card2); color:var(--text); font-weight:700; }
+.seg button.sel { border-color:var(--acc); background:var(--acc); color:var(--accText); }
+.tabs2 { display:flex; gap:8px; margin-bottom:12px; }
+.tabs2 button { flex:1; padding:11px; border-radius:12px; border:none; background:var(--card2); color:var(--text); font-weight:700; }
+.tabs2 button.active { background:var(--acc); color:var(--accText); }
+.profile-head { display:flex; gap:14px; align-items:center; margin-bottom:14px; }
+.profile-head .ava { width:64px; height:64px; font-size:26px; }
+.toast { position:fixed; left:50%; top:20px; transform:translateX(-50%) translateY(-90px); background:var(--acc); color:var(--accText); padding:12px 22px; border-radius:14px; font-weight:700; z-index:200; transition:transform .4s; max-width:90%; text-align:center; }
+.toast.show { transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- ШАПКА: слева логотип, справа язык и кнопка персонализации -->
+<div class="top"><div class="wrap">
+  <div class="logo">Said <span>Market</span></div>
+  <div style="display:flex;align-items:center">
+    <button class="langbtn" id="langBtn">UZ</button>
+    <button class="iconbtn" id="persBtn" title="Personalization">🎨</button>
+  </div>
+</div></div>
+
+<div class="wrap">
+
+<!-- ВКЛАДКА 1: ПОИСК (главная) -->
+<div class="page active" id="p-search">
+  <div class="banners" id="banners"></div>
+  <div class="games" id="games"></div>
+
+  <div class="topup" id="topup">
+    <h2 id="topupTitle"></h2>
+    <div class="chips" id="topupChips"></div>
+    <div class="row2">
+      <input id="tuLogin" placeholder="">
+      <input id="tuSum" type="number" value="1000" min="100">
+    </div>
+    <div class="fee"><span id="feeLabel"></span><b id="feeVal">5%</b></div>
+    <button class="btn" id="tuPay"></button>
+  </div>
+
+  <div class="cats" id="cats"></div>
+  <input class="search" id="searchBox" data-ph="search_ph" placeholder="">
+  <div class="products" id="products"></div>
+</div>
+
+<!-- ВКЛАДКА 2: ПРОДАТЬ -->
+<div class="page" id="p-sell">
+  <h1 data-t="sell_title"></h1>
+  <div class="box form" id="sellForm">
+    <div class="photo-prev" id="photoPrev" data-t="photo_hint"></div>
+    <input type="file" id="sellPhoto" accept="image/*">
+    <input id="sellTitle" data-ph="ph_title">
+    <select id="sellGame"></select>
+    <select id="sellCat"></select>
+    <input id="sellPrice" type="number" data-ph="ph_price">
+    <textarea id="sellDesc" rows="3" data-ph="ph_desc"></textarea>
+    <button class="btn" id="sellBtn" data-t="publish"></button>
+  </div>
+  <h1 data-t="my_items"></h1>
+  <div class="products" id="myProducts"></div>
+</div>
+
+<!-- ВКЛАДКА 3: ЧАТЫ -->
+<div class="page" id="p-chats">
+  <h1 data-t="tab_chats"></h1>
+  <div class="chatlist" id="chatList"></div>
+</div>
+
+<!-- ВКЛАДКА 4: ПОДДЕРЖКА -->
+<div class="page" id="p-support">
+  <h1 data-t="tab_support"></h1>
+  <div class="box">
+  <p style="margin-bottom:14px" data-t="support_text"></p>
+  <a class="btn" id="tgBtn" href="https://t.me/Said_islom" target="_blank" data-t="support_btn" style="display:inline-block; text-decoration:none; text-align:center;"></a>
+</div>
+
+  <div class="box">
+    <p>📞 <a style="color:var(--acc)" href="tel:+998509921529">+998 50 992 15 29</a></p>
+  </div>
+</div>
+
+<!-- ВКЛАДКА 5: ПРОФИЛЬ (здесь вход и регистрация) -->
+<div class="page" id="p-profile">
+  <h1 data-t="tab_profile"></h1>
+  <div id="profileGuest">
+    <div class="box form">
+      <div class="tabs2">
+        <button id="tabLogin" class="active" data-t="tab_login"></button>
+        <button id="tabReg" data-t="tab_reg"></button>
+      </div>
+      <input id="authName" data-ph="ph_name" style="display:none">
+      <input id="authEmail" type="email" placeholder="Email">
+      <input id="authPass" type="password" data-ph="ph_pass">
+      <button class="btn" id="authSubmit"></button>
+      <div id="googleBox"></div>
+    </div>
+  </div>
+  <div id="profileUser" style="display:none">
+    <div class="box">
+      <div class="profile-head"><div class="ava" id="profAva"></div><div><b id="profName" style="font-size:20px"></b><div id="profEmail" style="color:var(--sub)"></div></div></div>
+      <button class="btn ghost" id="logoutBtn" data-t="logout"></button>
+    </div>
+    <div class="box"><h3 style="margin-bottom:10px" data-t="my_orders"></h3><div id="orderList"></div></div>
+  </div>
+  <div class="box" style="margin-top:14px">
+    <h3 style="margin-bottom:10px" data-t="reviews"></h3>
+    <div id="reviewList"></div>
+    <div class="form" style="margin-top:10px">
+      <input id="revName" data-ph="ph_name">
+      <textarea id="revText" rows="2" data-ph="ph_review"></textarea>
+      <button class="btn small" id="revBtn" data-t="send"></button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- НИЖНЯЯ ПАНЕЛЬ: 5 вкладок -->
+<div class="tabbar" id="tabbar">
+  <button data-page="search" class="active"><span class="i">🔍</span><span data-t="tab_search"></span></button>
+  <button data-page="sell"><span class="i">➕</span><span data-t="tab_sell"></span></button>
+  <button data-page="chats"><span class="i">💬</span><span data-t="tab_chats"></span></button>
+  <button data-page="support"><span class="i">🛟</span><span data-t="tab_support"></span></button>
+  <button data-page="profile"><span class="i">👤</span><span data-t="tab_profile"></span></button>
+</div>
+
+<!-- ОКНО ПЕРСОНАЛИЗАЦИИ -->
+<div class="modal" id="persModal"><div class="sheet">
+  <button class="xbtn" data-close="persModal">×</button>
+  <h3 data-t="pers_title"></h3>
+  <div class="label" data-t="pers_theme"></div>
+  <div class="seg" id="themeSeg">
+    <button data-theme="dark" data-t="theme_dark"></button>
+    <button data-theme="light" data-t="theme_light"></button>
+  </div>
+  <div class="label" data-t="pers_color"></div>
+  <div class="swatches" id="swatches"></div>
+</div></div>
+
+<!-- ОКНО ТОВАРА / ПОКУПКИ -->
+<div class="modal" id="buyModal"><div class="sheet">
+  <button class="xbtn" data-close="buyModal">×</button>
+  <div class="bigphoto" id="buyPhoto"></div>
+  <h3 id="buyTitle"></h3>
+  <p id="buyDesc" style="color:var(--sub);margin-bottom:8px"></p>
+  <p style="margin-bottom:8px"><span data-t="seller"></span>: <b id="buySeller"></b></p>
+  <div style="font-size:24px;font-weight:800;color:var(--acc)" id="buyPrice"></div>
+  <div class="label" style="margin-top:12px" data-t="choose_pay"></div>
+  <div class="pays" id="pays"></div>
+  <input id="buyGame" data-ph="ph_game" style="margin-bottom:10px">
+  <input id="buyPhone" type="tel" data-ph="ph_phone" style="margin-bottom:12px">
+  <button class="btn" id="buyConfirm" data-t="order_send"></button>
+  <button class="btn ghost" id="buyChat" style="margin-top:10px" data-t="write_seller"></button>
+</div></div>
+
+<!-- ОКНО ЧАТА -->
+<div class="modal" id="chatModal"><div class="sheet">
+  <button class="xbtn" data-close="chatModal">×</button>
+  <h3 id="chatTitle"></h3>
+  <div class="msgs" id="msgs"></div>
+  <div class="sendrow"><input id="msgInput" data-ph="ph_msg"><button class="btn" id="msgSend">➤</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== КОНЕЦ ЧАСТИ A. ДАЛЬШЕ ВСТАВЬ ЧАСТЬ B (скрипт) ===== --><script>
+// ====== НАСТРОЙКИ: впиши свои данные ======
+const GOOGLE_CLIENT_ID = 'ВАШ_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+const TG = 'ВАШ_TELEGRAM';   // ник в Telegram без @, например said_market
+// ==========================================
+
+const $ = id => document.getElementById(id);
+const store = {
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+
+// ===== Игры =====
+// cats: что можно купить в игре (донаты, магазины, подписки)
+const GAMES = [
+  { id:'brawl',  name:'Brawl Stars',   emoji:'💀', color:'#1da1f2', cur:'гемы', cats:['Brawl Pass','Гемы','Акции','Магазин'] },
+  { id:'gta6',   name:'GTA 6',         emoji:'🌴', color:'#e5389b', cur:'предзаказ', cats:['Предзаказ','Ключи','Магазин'] },
+  { id:'pubg',   name:'PUBG Mobile',   emoji:'🪖', color:'#d98c1f', cur:'UC', cats:['UC','Royale Pass','Магазин'] },
+  { id:'roblox', name:'Roblox',        emoji:'🟦', color:'#2a62ff', cur:'Robux', cats:['Robux','Premium','Магазин'] },
+  { id:'steam',  name:'Steam',         emoji:'🎮', color:'#1b2838', cur:'пополнение', cats:['Пополнение','Игры','Подарочные карты'] },
+  { id:'chatgpt',name:'ChatGPT',       emoji:'🤖', color:'#10a37f', cur:'Plus', cats:['Plus','Pro','Подписки'] },
+  { id:'claude', name:'Claude',        emoji:'✳️', color:'#cc785c', cur:'Pro', cats:['Pro','Max','Подписки'] },
+  { id:'fcm',    name:'FC Mobile',     emoji:'⚽', color:'#0a8f3c', cur:'FC Points', cats:['FC Points','Паки','Магазин'] },
+  { id:'ff',     name:'Free Fire',     emoji:'🔥', color:'#f26a1b', cur:'алмазы', cats:['Алмазы','Пропуск','Магазин'] },
+  { id:'coc',    name:'Clash of Clans',emoji:'🏰', color:'#d4a017', cur:'самоцветы', cats:['Самоцветы','Gold Pass','Магазин'] },
+  { id:'standoff',name:'Standoff 2',   emoji:'🔫', color:'#6b4cd6', cur:'голда', cats:['Голда','Пропуск','Магазин'] },
+  { id:'mc',     name:'Minecraft',     emoji:'⛏️', color:'#5b8a32', cur:'Minecoins', cats:['Minecoins','Realms','Магазин'] },
+  { id:'genshin',name:'Genshin Impact',emoji:'✨', color:'#4a7fd0', cur:'кристаллы', cats:['Кристаллы','Благословение','Магазин'] },
+  { id:'ml',     name:'Mobile Legends',emoji:'⚔️', color:'#c0392b', cur:'алмазы', cats:['Алмазы','Пропуск','Магазин'] }
+];
+
+// ===== Баннеры акций =====
+const BANNERS = [
+  { cls:'b1', emoji:'💀', tag:'NEW', title:'Brawl Pass Plus', text:'Новый сезон скоро выйдет. Успей купить дешевле!' },
+  { cls:'b2', emoji:'🟦', tag:'-15%', title:'Robux и Premium', text:'Скидка на пополнение Robux на этой неделе' },
+  { cls:'b3', emoji:'🤖', tag:'HIT', title:'ChatGPT и Claude', text:'Подписки Plus и Pro по лучшей цене' },
+  { cls:'b4', emoji:'🪖', tag:'-10%', title:'PUBG Mobile UC', text:'Пополнение UC без входа в аккаунт' }
+];
+
+// ===== Товары магазина (примеры). Фото: если нет файла, показывается значок игры =====
+const BASE_PRODUCTS = [
+  { id:1,  game:'brawl',  cat:'Brawl Pass', title:'Brawl Pass Plus',      price:75000,  seller:'Said Market', desc:'Новый сезон, все награды и ключи.' },
+  { id:2,  game:'brawl',  cat:'Гемы',       title:'170 гемов',            price:25000,  seller:'Said Market', desc:'Пополнение гемов на ваш аккаунт.' },
+  { id:3,  game:'brawl',  cat:'Гемы',       title:'1000 гемов',           price:135000, seller:'Said Market', desc:'Большой пакет гемов.' },
+  { id:4,  game:'roblox', cat:'Robux',      title:'800 Robux',            price:90000,  seller:'Said Market', desc:'Robux на ваш аккаунт.' },
+  { id:5,  game:'roblox', cat:'Premium',    title:'Roblox Premium 450',   price:55000,  seller:'Said Market', desc:'Подписка Premium на месяц.' },
+  { id:6,  game:'pubg',   cat:'UC',         title:'660 UC',               price:150000, seller:'Said Market', desc:'Пополнение UC по ID игрока.' },
+  { id:7,  game:'pubg',   cat:'Royale Pass',title:'Royale Pass',          price:100000, seller:'Said Market', desc:'Сезонный пропуск PUBG Mobile.' },
+  { id:8,  game:'steam',  cat:'Пополнение', title:'Пополнение Steam 10$', price:130000, seller:'Said Market', desc:'Пополнение кошелька Steam по логину.' },
+  { id:9,  game:'chatgpt',cat:'Plus',       title:'ChatGPT Plus, 1 мес',  price:260000, seller:'Said Market', desc:'Подписка ChatGPT Plus.' },
+  { id:10, game:'claude', cat:'Pro',        title:'Claude Pro, 1 мес',    price:260000, seller:'Said Market', desc:'Подписка Claude Pro.' },
+  { id:11, game:'fcm',    cat:'FC Points',  title:'1000 FC Points',       price:120000, seller:'Said Market', desc:'Очки FC Mobile.' },
+  { id:12, game:'gta6',   cat:'Предзаказ',  title:'GTA 6 предзаказ',      price:900000, seller:'Said Market', desc:'Предзаказ после официального релиза.' },
+  { id:13, game:'ff',     cat:'Алмазы',     title:'1080 алмазов',         price:140000, seller:'Said Market', desc:'Алмазы Free Fire по ID.' },
+  { id:14, game:'ml',     cat:'Алмазы',     title:'Mobile Legends 500',   price:95000,  seller:'Said Market', desc:'Алмазы Mobile Legends.' }
+];
+
+// ===== Переводы =====
+const T = {
+  ru: {
+    tab_search:'Поиск', tab_sell:'Продать', tab_chats:'Чаты', tab_support:'Поддержка', tab_profile:'Профиль',
+    search_ph:'Поиск товаров', all:'Все', game_all:'Все игры',
+    topup_login:'Логин или ID', topup_sum:'Сумма', fee:'Комиссия', pay:'Оплатить', topup_for:'Пополнение',
+    auto:'Автовыдача', verified:'Проверено', sum_cur:'сум',
+    buy:'Купить', seller:'Продавец', choose_pay:'Способ оплаты', order_send:'Оформить заказ', write_seller:'Написать продавцу',
+    ph_game:'Ник или ID в игре', ph_phone:'Номер телефона', ph_msg:'Сообщение', ph_name:'Ваше имя', ph_pass:'Пароль', ph_review:'Ваш отзыв',
+    sell_title:'Продать товар', photo_hint:'Нажмите ниже, чтобы выбрать фото', ph_title:'Название товара', ph_price:'Цена в сумах', ph_desc:'Описание',
+    publish:'Опубликовать', my_items:'Мои товары', need_login:'Сначала войдите в профиль',
+    fill:'Заполните все поля', published:'Товар опубликован!', deleted:'Товар удалён',
+    no_chats:'Пока нет переписок. Нажмите «Написать продавцу» в карточке товара.', no_items:'Здесь пока пусто',
+    support_text:'Нужна помощь? Наши админы ответят вам в Telegram.', support_btn:'Написать админам в Telegram',
+    tg_setup:'@Said_islom',
+    tab_login:'Вход', tab_reg:'Регистрация', login:'Войти', register:'Зарегистрироваться', logout:'Выйти',
+    my_orders:'Мои заказы', reviews:'Отзывы', send:'Отправить', thanks:'Спасибо за отзыв!',
+    err_short:'Пароль должен быть не короче 6 символов', err_exists:'Такой email уже зарегистрирован', err_wrong:'Неверный email или пароль',
+    ok_reg:'Аккаунт создан!', google_btn:'Войти через Google',
+    google_setup:'Чтобы включить вход через Google, вставьте свой Client ID в начале кода (GOOGLE_CLIENT_ID).',
+    pers_title:'Персонализация', pers_theme:'Оформление', pers_color:'Цвет акцента', theme_dark:'Тёмная', theme_light:'Светлая',
+    order_done:'Заказ принят! Мы скоро свяжемся с вами.', choose_pay_err:'Выберите способ оплаты',
+    auto_reply:'Здравствуйте! Продавец скоро ответит вам.'
+  },
+  uz: {
+    tab_search:'Qidiruv', tab_sell:'Sotish', tab_chats:'Chatlar', tab_support:'Yordam', tab_profile:'Profil',
+    search_ph:'Mahsulot qidirish', all:'Hammasi', game_all:'Barcha o‘yinlar',
+    topup_login:'Login yoki ID', topup_sum:'Summa', fee:'Komissiya', pay:'To‘lash', topup_for:'To‘ldirish',
+    auto:'Avto-yetkazish', verified:'Tekshirilgan', sum_cur:'so‘m',
+    buy:'Sotib olish', seller:'Sotuvchi', choose_pay:'To‘lov usuli', order_send:'Buyurtma berish', write_seller:'Sotuvchiga yozish',
+    ph_game:'O‘yindagi nik yoki ID', ph_phone:'Telefon raqami', ph_msg:'Xabar', ph_name:'Ismingiz', ph_pass:'Parol', ph_review:'Sharhingiz',
+    sell_title:'Mahsulot sotish', photo_hint:'Rasm tanlash uchun pastga bosing', ph_title:'Mahsulot nomi', ph_price:'Narxi so‘mda', ph_desc:'Tavsif',
+    publish:'E’lon qilish', my_items:'Mening mahsulotlarim', need_login:'Avval profilga kiring',
+    fill:'Barcha maydonlarni to‘ldiring', published:'Mahsulot e’lon qilindi!', deleted:'Mahsulot o‘chirildi',
+    no_chats:'Hozircha yozishmalar yo‘q. Mahsulot kartasida «Sotuvchiga yozish» tugmasini bosing.', no_items:'Hozircha bo‘sh',
+    support_text:'Yordam kerakmi? Adminlarimiz Telegramda javob berishadi.', support_btn:'Adminlarga Telegramda yozish',
+    tg_setup:'Kodning boshiga Telegram nikingizni yozing (TG).',
+    tab_login:'Kirish', tab_reg:'Ro‘yxatdan o‘tish', login:'Kirish', register:'Ro‘yxatdan o‘tish', logout:'Chiqish',
+    my_orders:'Buyurtmalarim', reviews:'Sharhlar', send:'Yuborish', thanks:'Sharhingiz uchun rahmat!',
+    err_short:'Parol kamida 6 ta belgidan iborat bo‘lsin', err_exists:'Bu email allaqachon ro‘yxatdan o‘tgan', err_wrong:'Email yoki parol noto‘g‘ri',
+    ok_reg:'Akkaunt yaratildi!', google_btn:'Google orqali kirish',
+    google_setup:'Google orqali kirishni yoqish uchun kodning boshiga Client ID raqamingizni qo‘ying (GOOGLE_CLIENT_ID).',
+    pers_title:'Shaxsiylashtirish', pers_theme:'Ko‘rinish', pers_color:'Asosiy rang', theme_dark:'Qora', theme_light:'Oq',
+    order_done:'Buyurtma qabul qilindi! Tez orada siz bilan bog‘lanamiz.', choose_pay_err:'To‘lov usulini tanlang',
+    auto_reply:'Salom! Sotuvchi tez orada javob beradi.'
+  }
+};
+
+let lang = store.get('lang', 'ru');
+const tr = k => (T[lang][k] ?? T.ru[k] ?? k);
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = tr(el.dataset.t); });
+  document.querySelectorAll('[data-ph]').forEach(el => { el.placeholder = tr(el.dataset.ph); });
+  $('langBtn').textContent = lang === 'ru' ? 'UZ' : 'RU';
+  $('authSubmit').textContent = tr(mode === 'reg' ? 'register' : 'login');
+  renderAll();
+}
+
+// ===== Тема и цвет =====
+const COLORS = ['#3DDC97', '#4da3ff', '#ff6bd6', '#ffb347', '#a98bff', '#ff6b6b'];
+function applyTheme() {
+  const th = store.get('theme', 'dark');
+  const col = store.get('accent', COLORS[0]);
+  document.documentElement.dataset.theme = th;
+  document.documentElement.style.setProperty('--acc', col);
+  document.documentElement.style.setProperty('--accText', th === 'dark' ? '#06150f' : '#ffffff');
+  document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('sel', b.dataset.theme === th));
+  document.querySelectorAll('.sw').forEach(s => s.classList.toggle('sel', s.dataset.c === col));
+}
+
+// ===== Состояние =====
+let currentGame = 'brawl';
+let currentCat = 'all';
+let currentUser = store.get('user', null);
+let mode = 'login';
+let currentProduct = null;
+let selectedPay = '';
+
+const gameById = id => GAMES.find(g => g.id === id) || GAMES[0];
+const allProducts = () => BASE_PRODUCTS.concat(store.get('userProducts', []));
+const money = n => Number(n).toLocaleString('ru-RU').replace(/\u00a0/g, ' ') + ' ' + tr('sum_cur');
+
+// ===== Отрисовка =====
+function renderBanners() {
+  $('banners').innerHTML = BANNERS.map(b =>
+    '<div class="banner ' + b.cls + '"><span class="tag">' + b.tag + '</span><h3>' + b.title + '</h3><p>' + b.text + '</p><div class="emoji">' + b.emoji + '</div></div>'
+  ).join('');
+}
+
+function renderGames() {
+  $('games').innerHTML = GAMES.map(g =>
+    '<button class="game' + (g.id === currentGame ? ' active' : '') + '" data-g="' + g.id + '"><div class="ic" style="background:' + g.color + '">' + g.emoji + '</div><span>' + g.name + '</span></button>'
+  ).join('');
+  $('games').querySelectorAll('.game').forEach(b => b.addEventListener('click', () => {
+    currentGame = b.dataset.g; currentCat = 'all'; renderGames(); renderTopup(); renderCats(); renderProducts();
+  }));
+}
+
+function renderTopup() {
+  const g = gameById(currentGame);
+  $('topupTitle').textContent = tr('topup_for') + ' ' + g.name;
+  $('topupChips').innerHTML = '<span class="chip">⚡ ' + tr('auto') + '</span><span class="chip">✔ ' + tr('verified') + '</span>';
+  $('tuLogin').placeholder = tr('topup_login');
+  $('feeLabel').textContent = tr('fee');
+  updateTopupPrice();
+}
+function updateTopupPrice() {
+  const sum = Math.max(0, Number($('tuSum').value) || 0);
+  const total = Math.round(sum * 1.05);
+  $('tuPay').textContent = tr('pay') + ' ' + money(total);
+}
+
+function renderCats() {
+  const g = gameById(currentGame);
+  const list = ['all'].concat(g.cats);
+  $('cats').innerHTML = list.map(c =>
+    '<button class="cat' + (c === currentCat ? ' active' : '') + '" data-c="' + c + '">' + (c === 'all' ? tr('all') : c) + '</button>'
+  ).join('');
+  $('cats').querySelectorAll('.cat').forEach(b => b.addEventListener('click', () => {
+    currentCat = b.dataset.c; renderCats(); renderProducts();
+  }));
+}
+
+function prodCard(p, own) {
+  const g = gameById(p.game);
+  const photo = p.photo ? ' style="background-image:url(' + p.photo + ')"' : ' style="background-color:' + g.color + '"';
+  const el = document.createElement('div');
+  el.className = 'prod';
+  el.innerHTML = '<div class="img"' + photo + '>' + (p.photo ? '' : g.emoji) + '</div><div class="body"><h4></h4><div class="seller"></div><div class="price"></div></div>';
+  el.querySelector('h4').textContent = p.title;
+  el.querySelector('.seller').textContent = p.seller;
+  el.querySelector('.price').textContent = money(p.price);
+  if (own) {
+    const del = document.createElement('button');
+    del.className = 'btn small ghost'; del.textContent = '🗑';
+    del.addEventListener('click', e => { e.stopPropagation(); deleteMine(p.id); });
+    el.querySelector('.body').appendChild(del);
+  } else {
+    el.addEventListener('click', () => openBuy(p));
+  }
+  return el;
+}
+
+function renderProducts() {
+  const q = $('searchBox').value.trim().toLowerCase();
+  const box = $('products');
+  box.innerHTML = '';
+  const items = allProducts().filter(p =>
+    (q ? true : p.game === currentGame) &&
+    (currentCat === 'all' || q || p.cat === currentCat) &&
+    (!q || (p.title + ' ' + p.desc + ' ' + gameById(p.game).name).toLowerCase().includes(q))
+  );
+  if (!items.length) { box.innerHTML = '<div class="empty">' + tr('no_items') + '</div>'; return; }
+  items.forEach(p => box.appendChild(prodCard(p, false)));
+}
+
+function renderMine() {
+  const box = $('myProducts');
+  box.innerHTML = '';
+  const mine = store.get('userProducts', []).filter(p => currentUser && p.owner === currentUser.email);
+  if (!mine.length) { box.innerHTML = '<div class="empty">' + tr('no_items') + '</div>'; return; }
+  mine.forEach(p => box.appendChild(prodCard(p, true)));
+}
+
+function fillSellSelects() {
+  const gsel = $('sellGame');
+  const keep = gsel.value;
+  gsel.innerHTML = GAMES.map(g => '<option value="' + g.id + '">' + g.name + '</option>').join('');
+  if (keep) gsel.value = keep;
+  fillSellCats();
+}
+function fillSellCats() {
+  const g = gameById($('sellGame').value);
+  $('sellCat').innerHTML = g.cats.map(c => '<option>' + c + '</option>').join('');
+}
+
+function renderAll() {
+  renderBanners(); renderGames(); renderTopup(); renderCats(); renderProducts(); renderMine();
+  fillSellSelects();
+  if (typeof renderChats === 'function') renderChats();
+  if (typeof renderProfile === 'function') renderProfile();
+  if (typeof renderPays === 'function') renderPays();
+}
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ===== КОНЕЦ ЧАСТИ B. ДАЛЬШЕ ВСТАВЬ ЧАСТЬ C (чаты, оплата, вход, запуск) =====// ===== Способы оплаты =====
+const PAYS = ['Uzcard', 'Humo', 'Visa / Mastercard', 'Apple Pay', 'Google Pay', 'UnionPay'];
+
+function renderPays() {
+  $('pays').innerHTML = PAYS.map(p => '<button class="pay' + (p === selectedPay ? ' sel' : '') + '" data-p="' + p + '">' + p + '</button>').join('');
+  $('pays').querySelectorAll('.pay').forEach(b => b.addEventListener('click', () => {
+    selectedPay = b.dataset.p; renderPays();
+  }));
+}
+
+// ===== Окна =====
+function openModal(id) { $(id).classList.add('open'); }
+function closeModal(id) { $(id).classList.remove('open'); }
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); }));
+
+// ===== Покупка товара =====
+function openBuy(p) {
+  currentProduct = p;
+  const g = gameById(p.game);
+  const ph = $('buyPhoto');
+  if (p.photo) { ph.style.backgroundImage = 'url(' + p.photo + ')'; ph.textContent = ''; }
+  else { ph.style.backgroundImage = 'none'; ph.style.backgroundColor = g.color; ph.textContent = g.emoji; }
+  $('buyTitle').textContent = p.title;
+  $('buyDesc').textContent = p.desc || '';
+  $('buySeller').textContent = p.seller;
+  $('buyPrice').textContent = money(p.price);
+  selectedPay = '';
+  renderPays();
+  openModal('buyModal');
+}
+
+$('buyConfirm').addEventListener('click', () => {
+  const game = $('buyGame').value.trim();
+  const phone = $('buyPhone').value.trim();
+  if (!game || !phone) { toast(tr('fill')); return; }
+  if (!selectedPay) { toast(tr('choose_pay_err')); return; }
+  const orders = store.get('orders', []);
+  orders.unshift({ product: currentProduct.title, price: currentProduct.price, pay: selectedPay, game: game, phone: phone, user: currentUser ? currentUser.email : '', date: new Date().toISOString() });
+  store.set('orders', orders);
+  if (TG && !TG.startsWith('ВАШ')) {
+    const msg = ['Said Market', currentProduct.title, money(currentProduct.price), selectedPay, game, phone].join(' | ');
+    window.open('https://t.me/' + TG + '?text=' + encodeURIComponent(msg), '_blank');
+  }
+  closeModal('buyModal');
+  $('buyGame').value = ''; $('buyPhone').value = '';
+  toast(tr('order_done'));
+  renderProfile();
+});
+
+// Оплата в форме пополнения сверху
+$('tuSum').addEventListener('input', updateTopupPrice);
+$('tuPay').addEventListener('click', () => {
+  const g = gameById(currentGame);
+  const login = $('tuLogin').value.trim();
+  const sum = Math.max(0, Number($('tuSum').value) || 0);
+  if (!login || !sum) { toast(tr('fill')); return; }
+  openBuy({ id:0, game:g.id, cat:'', title: tr('topup_for') + ' ' + g.name + ' (' + login + ')', price: Math.round(sum * 1.05), seller:'Said Market', desc: tr('fee') + ' 5%' });
+  $('buyGame').value = login;
+});
+
+// ===== Чаты (демо, внутри браузера) =====
+function getChats() { return store.get('chats', {}); }
+function renderChats() {
+  const box = $('chatList');
+  const chats = getChats();
+  const keys = Object.keys(chats);
+  box.innerHTML = '';
+  if (!keys.length) { box.innerHTML = '<div class="empty">' + tr('no_chats') + '</div>'; return; }
+  keys.forEach(name => {
+    const last = chats[name][chats[name].length - 1];
+    const it = document.createElement('div');
+    it.className = 'item';
+    const ava = document.createElement('div'); ava.className = 'ava'; ava.textContent = name.charAt(0).toUpperCase();
+    const info = document.createElement('div');
+    const b = document.createElement('b'); b.textContent = name;
+    const s = document.createElement('div'); s.style.color = 'var(--sub)'; s.style.fontSize = '14px'; s.textContent = last ? last.text : '';
+    info.append(b, s);
+    it.append(ava, info);
+    it.addEventListener('click', () => openChat(name));
+    box.appendChild(it);
+  });
+}
+
+let chatWith = '';
+function openChat(name) {
+  chatWith = name;
+  const chats = getChats();
+  if (!chats[name]) { chats[name] = [{ who:'he', text: tr('auto_reply') }]; store.set('chats', chats); }
+  $('chatTitle').textContent = name;
+  drawMsgs();
+  openModal('chatModal');
+  renderChats();
+}
+function drawMsgs() {
+  const list = getChats()[chatWith] || [];
+  const box = $('msgs');
+  box.innerHTML = '';
+  list.forEach(m => {
+    const d = document.createElement('div');
+    d.className = 'msg ' + m.who;
+    d.textContent = m.text;
+    box.appendChild(d);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+$('msgSend').addEventListener('click', () => {
+  const text = $('msgInput').value.trim();
+  if (!text) return;
+  const chats = getChats();
+  chats[chatWith].push({ who:'me', text: text });
+  store.set('chats', chats);
+  $('msgInput').value = '';
+  drawMsgs();
+  renderChats();
+});
+$('msgInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('msgSend').click(); });
+$('buyChat').addEventListener('click', () => {
+  if (!currentProduct) return;
+  closeModal('buyModal');
+  openChat(currentProduct.seller);
+});
+
+// ===== Продажа своих товаров =====
+let sellPhotoData = '';
+$('sellPhoto').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      // уменьшаем фото, чтобы оно поместилось в память браузера
+      const max = 700;
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      sellPhotoData = c.toDataURL('image/jpeg', 0.75);
+      $('photoPrev').style.backgroundImage = 'url(' + sellPhotoData + ')';
+      $('photoPrev').textContent = '';
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+});
+$('sellGame').addEventListener('change', fillSellCats);
+
+$('sellBtn').addEventListener('click', () => {
+  if (!currentUser) { toast(tr('need_login')); showPage('profile'); return; }
+  const title = $('sellTitle').value.trim();
+  const price = Number($('sellPrice').value);
+  if (!title || !price) { toast(tr('fill')); return; }
+  const list = store.get('userProducts', []);
+  list.unshift({
+    id: Date.now(), game: $('sellGame').value, cat: $('sellCat').value, title: title, price: price,
+    seller: currentUser.name, owner: currentUser.email, desc: $('sellDesc').value.trim(), photo: sellPhotoData
+  });
+  if (!store.set('userProducts', list)) { list.shift(); toast('Память браузера заполнена, выберите фото поменьше'); return; }
+  sellPhotoData = '';
+  $('photoPrev').style.backgroundImage = 'none';
+  $('photoPrev').textContent = tr('photo_hint');
+  $('sellTitle').value = ''; $('sellPrice').value = ''; $('sellDesc').value = ''; $('sellPhoto').value = '';
+  toast(tr('published'));
+  renderProducts(); renderMine();
+});
+
+function deleteMine(id) {
+  const list = store.get('userProducts', []).filter(p => p.id !== id);
+  store.set('userProducts', list);
+  toast(tr('deleted'));
+  renderProducts(); renderMine();
+}
+
+// ===== Вкладки =====
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'p-' + name));
+  document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('active', b.dataset.page === name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (name === 'sell') renderMine();
+}
+document.querySelectorAll('#tabbar button').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
+
+// ===== Поддержка: кнопка Telegram =====
+$('tgBtn').addEventListener('click', () => {
+  if (TG && !TG.startsWith('ВАШ')) window.open('https://t.me/' + TG, '_blank');
+  else toast(tr('tg_setup'));
+});
+
+// ===== Вход, регистрация, профиль =====
+async function hashPass(s) {
+  try {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2, '0')).join('');
+  } catch (e) { return btoa(unescape(encodeURIComponent(s))); }
+}
+function setUser(u) { currentUser = u; if (u) store.set('user', u); else localStorage.removeItem('user'); renderProfile(); renderMine(); }
+
+function setMode(m) {
+  mode = m;
+  $('tabLogin').classList.toggle('active', m === 'login');
+  $('tabReg').classList.toggle('active', m === 'reg');
+  $('authName').style.display = m === 'reg' ? 'block' : 'none';
+  $('authSubmit').textContent = tr(m === 'reg' ? 'register' : 'login');
+}
+$('tabLogin').addEventListener('click', () => setMode('login'));
+$('tabReg').addEventListener('click', () => setMode('reg'));
+
+$('authSubmit').addEventListener('click', async () => {
+  const email = $('authEmail').value.trim().toLowerCase();
+  const pass = $('authPass').value;
+  const name = $('authName').value.trim();
+  if (!email || !pass || (mode === 'reg' && !name)) { toast(tr('fill')); return; }
+  if (mode === 'reg' && pass.length < 6) { toast(tr('err_short')); return; }
+  const h = await hashPass(pass);
+  const users = store.get('users', []);
+  if (mode === 'reg') {
+    if (users.some(u => u.email === email)) { toast(tr('err_exists')); return; }
+    users.push({ name: name, email: email, pass: h });
+    store.set('users', users);
+    setUser({ name: name, email: email });
+    toast(tr('ok_reg'));
+  } else {
+    const u = users.find(x => x.email === email && x.pass === h);
+    if (!u) { toast(tr('err_wrong')); return; }
+    setUser({ name: u.name, email: u.email });
+  }
+  $('authPass').value = '';
+});
+
+$('logoutBtn').addEventListener('click', () => setUser(null));
+
+function renderProfile() {
+  $('profileGuest').style.display = currentUser ? 'none' : 'block';
+  $('profileUser').style.display = currentUser ? 'block' : 'none';
+  if (currentUser) {
+    $('profAva').textContent = currentUser.name.charAt(0).toUpperCase();
+    $('profName').textContent = currentUser.name;
+    $('profEmail').textContent = currentUser.email;
+    const box = $('orderList');
+    box.innerHTML = '';
+    const mine = store.get('orders', []).filter(o => o.user === currentUser.email);
+    if (!mine.length) { box.innerHTML = '<div class="empty">' + tr('no_items') + '</div>'; }
+    mine.forEach(o => {
+      const d = document.createElement('div');
+      d.style.cssText = 'padding:10px 0;border-bottom:1px solid var(--line)';
+      const b = document.createElement('b'); b.textContent = o.product;
+      const s = document.createElement('div'); s.style.cssText = 'color:var(--sub);font-size:14px';
+      s.textContent = money(o.price) + ' · ' + o.pay;
+      d.append(b, s);
+      box.appendChild(d);
+    });
+  }
+  renderReviews();
+}
+
+// ===== Вход через Google =====
+function handleGoogle(response) {
+  const part = response.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+  const data = JSON.parse(decodeURIComponent(escape(atob(part))));
+  setUser({ name: data.name || data.email, email: data.email });
+}
+function initGoogle() {
+  const box = $('googleBox');
+  box.innerHTML = '';
+  if (GOOGLE_CLIENT_ID.startsWith('ВАШ')) {
+    const b = document.createElement('button');
+    b.className = 'btn ghost';
+    b.textContent = tr('google_btn');
+    b.addEventListener('click', () => toast(tr('google_setup')));
+    box.appendChild(b);
+    return;
+  }
+  const s = document.createElement('script');
+  s.src = 'https://accounts.google.com/gsi/client';
+  s.onload = () => {
+    google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogle });
+    google.accounts.id.renderButton(box, { theme:'outline', size:'large', width:300 });
+  };
+  document.head.appendChild(s);
+}
+
+// ===== Отзывы =====
+function renderReviews() {
+  const list = $('reviewList');
+  list.innerHTML = '';
+  store.get('reviews', []).forEach(r => {
+    const d = document.createElement('div');
+    d.style.cssText = 'padding:10px 0;border-bottom:1px solid var(--line)';
+    const b = document.createElement('b'); b.textContent = r.name;
+    const p = document.createElement('div'); p.style.color = 'var(--sub)'; p.textContent = r.text;
+    d.append(b, p);
+    list.appendChild(d);
+  });
+}
+$('revBtn').addEventListener('click', () => {
+  const name = $('revName').value.trim() || (currentUser ? currentUser.name : '');
+  const text = $('revText').value.trim();
+  if (!name || !text) { toast(tr('fill')); return; }
+  const list = store.get('reviews', []);
+  list.unshift({ name: name, text: text });
+  store.set('reviews', list);
+  $('revText').value = '';
+  renderReviews();
+  toast(tr('thanks'));
+});
+
+// ===== Персонализация: тема и цвет =====
+$('persBtn').addEventListener('click', () => openModal('persModal'));
+$('swatches').innerHTML = COLORS.map(c => '<button class="sw" data-c="' + c + '" style="background:' + c + '"></button>').join('');
+$('swatches').querySelectorAll('.sw').forEach(s => s.addEventListener('click', () => { store.set('accent', s.dataset.c); applyTheme(); }));
+$('themeSeg').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { store.set('theme', b.dataset.theme); applyTheme(); }));
+
+// ===== Язык и поиск =====
+$('langBtn').addEventListener('click', () => {
+  lang = lang === 'ru' ? 'uz' : 'ru';
+  store.set('lang', lang);
+  applyLang();
+  initGoogle();
+});
+$('searchBox').addEventListener('input', renderProducts);
+
+// ===== ЗАПУСК =====
+applyTheme();
+setMode('login');
+applyLang();
+initGoogle();
+</script>
+</body>
+</html>
